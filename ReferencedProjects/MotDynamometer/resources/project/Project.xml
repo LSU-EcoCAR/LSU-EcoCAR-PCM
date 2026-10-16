@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project MetadataType="monolithic">
+    <Categories Location="Root">
+        <Category Location="FileClassCategory">
+            <Info DataType="None" Name="Classification" ReadOnly="1" SingleValued="1"/>
+            <Label Location="artifact">
+                <Info Name="Artifact" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="convenience">
+                <Info Name="Convenience" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="derived">
+                <Info Name="Derived" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="design">
+                <Info Name="Design" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="none">
+                <Info Name="None" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="other">
+                <Info Name="Other" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="test">
+                <Info Name="Test" ReadOnly="READ_ONLY"/>
+            </Label>
+        </Category>
+    </Categories>
+    <EntryPoints Location="Root">
+        <EntryPoint Location="4c2c7736-9dc5-4a92-bae9-325be9df8546">
+            <Info File="Scripts/CloseMotDyn.m" Icon="" Name="CloseMotDyn" Type="Shutdown" Visible="0"/>
+        </EntryPoint>
+        <EntryPoint Location="d559f91d-daaf-495c-b352-55a18e8abeb3">
+            <Info File="Scripts/StartMotDyn.m" Icon="" Name="StartMotDyn" Type="StartUp" Visible="0"/>
+        </EntryPoint>
+    </EntryPoints>
+    <Files Location="Root">
+        <File Location="CalMapppingEng">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+        </File>
+        <File Location="Dyno">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+            <File Location="MotDynoReferenceApplication.slx">
+                <Info/>
+            </File>
+        </File>
+        <File Location="Scripts">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+            <File Location="CloseMotDyn.m">
+                <Info/>
+            </File>
+            <File Location="StartMotDyn.m">
+                <Info/>
+            </File>
+        </File>
+        <File Location="Utilities">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+        </File>
+        <File Location="Work">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+        </File>
+    </Files>
+    <Info Location="ProjectData">
+        <Info Name="MotDynamometer"/>
+    </Info>
+    <ProjectPath Location="Root">
+        <Reference Location="1137052d-a5af-4bc9-b8a9-dec30628fa80">
+            <Info Ref="Dyno" Type="Relative"/>
+        </Reference>
+        <Reference Location="49e0694a-9af4-44c0-8400-791cfe2b6ea4">
+            <Info Ref="Utilities" Type="Relative"/>
+        </Reference>
+        <Reference Location="8d2df2be-7d0b-4b77-958c-9343d82b4ff8">
+            <Info Ref="Work" Type="Relative"/>
+        </Reference>
+        <Reference Location="d3776686-55dc-437d-948d-5509a3683c32">
+            <Info Ref="Scripts" Type="Relative"/>
+        </Reference>
+        <Reference Location="e71d9f61-0e66-4337-9741-7968bf5f2b04">
+            <Info Ref="CalMapppingEng" Type="Relative"/>
+        </Reference>
+    </ProjectPath>
+    <Root Location="Extensions">
+        <Extension Location="Information">
+            <Info description=""/>
+        </Extension>
+    </Root>
+    <WorkingFolders Location="Root">
+        <Reference Location="ProjectStartupFolder">
+            <Info Ref="." Type="Relative"/>
+        </Reference>
+    </WorkingFolders>
+    <References Location="Root"/>
+</project>

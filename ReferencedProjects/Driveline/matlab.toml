@@ -1,0 +1,17 @@
+name = "Driveline"
+
+[folders]
+path = [
+    "Controller",
+    "Plant",
+]
+
+[dependencies]
+"Vehicle Data" = {path = "../VehicleData"}
+
+[project]
+summary = "Project that models a vehicle driveline. Uses an Active Differential block to account for the power transfer from the transmission to axles. Includes a: - Kinematic Steering block to determine wheel angles - Brake hydraulic model"
+
+[simulink]
+cache-folder = "Work"
+codegen-folder = "Work"

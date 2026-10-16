@@ -1,0 +1,44 @@
+name = "CherokeeModel"
+
+[folders]
+path = [
+    "Controller",
+    "Scripts",
+    "System",
+    "System/MW_Cherokee",
+]
+test = [
+    "Tests",
+]
+
+[dependencies]
+"CI Engine" = {path = "ReferencedProjects/CI"}
+Driveline = {path = "ReferencedProjects/Driveline"}
+Electrical = {path = "ReferencedProjects/Electrical"}
+EngDynamometer = {path = "ReferencedProjects/EngDynamometer"}
+EngineData = {path = "ReferencedProjects/EngineData"}
+MotDynamometer = {path = "ReferencedProjects/MotDynamometer"}
+"Passenger Vehicle" = {path = "ReferencedProjects/PassVeh"}
+"SI Engine" = {path = "ReferencedProjects/SI"}
+Thermal = {path = "ReferencedProjects/Thermal"}
+Trailer = {path = "ReferencedProjects/Trailer"}
+"Vehicle Data" = {path = "ReferencedProjects/VehicleData"}
+
+[project]
+startup-files = [
+    "Scripts/StartVV.m",
+]
+shutdown-files = [
+    "Scripts/CloseVV.m",
+]
+
+[project.shortcuts]
+"Open Vehicle Model" = {path = "System/MW_Cherokee/ConfiguredVirtualVehicleModel.slx"}
+
+[project.labels.Type]
+Test = [
+    "Tests/*",
+]
+
+[project.digital-thread]
+tool-output-tracking = true

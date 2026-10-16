@@ -1,0 +1,7 @@
+name = "Thermal"
+
+[folders]
+path = [
+    "Controller",
+    "Plant",
+]

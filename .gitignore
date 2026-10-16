@@ -1,0 +1,7 @@
+# List of untracked files to ignore
+*.slxc
+*.mexw64
+*.autosave
+Work/*.exp
+Work/*.lib
+Work/slprj/**
