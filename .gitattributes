@@ -1,3 +1,5 @@
+# Automatically detect text files and normalize line endings
+* text=auto
 *.fig binary
 *.mat binary
 *.mdl binary diff merge=mlAutoMerge
