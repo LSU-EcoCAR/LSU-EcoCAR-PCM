@@ -1,7 +1,26 @@
-# List of untracked files to ignore
+
+# LSU EcoCAR PCM - MATLAB/Simulink
+
+# Simulink generated files and cache
+slprj/
 *.slxc
-*.mexw64
+*.slx.r20*
+
+# MATLAB temporary and backup files
+*.asv
 *.autosave
+*~
+
+# Compiled MEX files
+*.mex*
+
+# Existing Cherokee model generated files
 Work/*.exp
 Work/*.lib
 Work/slprj/**
+
+# Generated code (only if not required for version control)
+# codegen/
+
+# Operating system files
+.DS_Store
