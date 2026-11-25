@@ -5,41 +5,39 @@ clear; clc;
 cfg.model ='ConfiguredVirtualVehicleModel';
 cfg.outFile = 'results_yourname.mat'; %fix name later
 cfg.cycles ={'UDDS', 'HWFET', 'US06'};
-cfg.cycleVar= 'CycleName' %fix var your model uses
-cycle
+cfg.cycleVar= 'CycleName'; %fix var your model uses
+
 
 cfg.dt =0.1; %stop time
-cfg.maxMB =500 %size limit
+cfg.maxMB =500; %size limit
 cfg.safeMB =450; %downsize if needed
 
 %logged signals
-sig.spd.Target = 'VehSpdRef';
+sig.spdTarget = 'VehSpdRef';
 sig.spdSim= 'VehSpd';
 sig.fuel= 'fuelCum'; %fuel
-fuelIsRate
-
 sig.soc ='BattSOC';
 sig.vBatt ='BattVoltage';
 sig.iBatt ='BattCurrent';
 sig.engTorque= 'EngTrq';
-sig.matTorque= 'MotTrq';
+sig.motTorque= 'MotTrq';
 fuelIsRate= false; 
 
 %%run
 fields= fieldnames(sig);
 R= repmat(struct(), 1, numel(cfg.cycles));
 
-for k=1:numel(cgf.cycles)
+for k=1:numel(cfg.cycles)
     fprintf('Cycle %d%d: %s ... ', k, numel(cfg.cycles), cfg.cycles{k});
-    in =Simultink.SimulaitonInput(cfg.model);
+    in =Simulink.Simulatio/nInput(cfg.model);
     in= in.setVariable(cfg.cycleVar, cfg.cycles{k});
     in=in.setModelParameter('SignalLogging', 'on', 'SignalLoggingName', 'logsout');
     out=sim(in);
     L=out.logsout;
 
-    ts.Ref= getSig(l, sig.spdTarget);
+    ts.Ref= getSig(L, sig.spdTarget);
     tEnd= tsRef.Time(end);
-    tc=(0:cfg.dy:tEnd)';
+    tc=(0:cfg.dt:tEnd)';
 
     R(k).cycle= cfg.cycles{k};
     R(k).t  =tc;
@@ -48,16 +46,16 @@ for k=1:numel(cgf.cycles)
         name= fields{j};
         ts= getSig(L, sig.(name));
         if strcmp(name, 'fuel') && fuelIsRate
-            data= cumtrapz(ts.Time, squeeze(tz.Data));
-            ts= timeseries(data, ta.Time);
+            data= cumtrapz(ts.Time, squeeze(ts.Data));
+            ts= timeseries(data, ts.Time);
 
         end %if stmt 
-        R(k).(name)=squeez(resample(ts, tc).Data);
+        R(k).(name)=squeeze(resample(ts, tc).Data);
         R(k).(name)= R(k).(name)(:);
 
 
     end%inside for loop
-    fprintf('done (%d samples)\n, numel(tc)');
+    fprintf('done (%d samples)\n', numel(tc));
 end %outside for loop
 
 %%meta data
@@ -80,7 +78,7 @@ d= dir(cfg.outFile);
 mb= d.bytes/1e6;
 factor=1;
 
-while mb>cfg.saveMB && factor<100
+while mb>cfg.safeMB && factor<100
     factor = factor *2;
     Rs=R;
      for k=1:numel(R)
@@ -99,7 +97,7 @@ while mb>cfg.saveMB && factor<100
      mb= d.bytes/1e6;
 end %while loop
 
-assert(mb< cfg.maxMB, 'file is %.1f MB, over the %d MB limit', mb, cfg.MB);
+assert(mb< cfg.maxMB, 'file is %.1f MB, over the %d MB limit', mb, cfg.maxMB);
 fprintf('Saved %s (%.1f MB)\n', cfg.outFile, mb, factor);
 
 
