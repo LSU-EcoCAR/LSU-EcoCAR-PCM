@@ -5,3 +5,5 @@
 Work/*.exp
 Work/*.lib
 Work/slprj/**
+
+results/
