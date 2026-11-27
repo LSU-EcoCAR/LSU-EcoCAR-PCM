@@ -31,7 +31,11 @@ cfg.safeMB =450; %downsize if needed
 tv= 'Trace Velocity, Target, Actual (mph)';
 sig.spdTarget={tv, 1, 0.44704};
 sig.spdSim={tv, 2, 0.44704};
-sig.fuel= {'<FUEL FLOW NAME>', 1,1};
+sig.fuel= {'FuelVolFlow', 1,1};
+
+%Sg= evalin('base', 'PlntEngFuelSg');
+%sig.fuel={'FuelVolFlow', 1, Sg*1000*1000};
+
 sig.soc= {'<BattSoc>', 1, 1};
 sig.vBatt={'<BattVolt>',1,1};
 sig.iBatt={'<BattCurr>',1,1};
@@ -39,8 +43,8 @@ sig.engTorque={'<EngTrq>',1,1};
 sig.motTorque={'<EMTrq>',1,1};
 fuelIsRate= true;
 
-assert(~contains(sig.fuel{1}, '<FUEL'),...
-    'set sig.fuel to name of logged fuel signal');
+%assert(~contains(sig.fuel{1}, '<FUEL'),...
+ %   'set sig.fuel to name of logged fuel signal');
 
 %setup
 assert(~isempty(which(cfg.model)), 'model %s not on path', cfg.model);
