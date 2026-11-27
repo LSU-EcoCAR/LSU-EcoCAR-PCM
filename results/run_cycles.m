@@ -6,80 +6,99 @@ end
 
 %%config
 
-here = fileparts(mfilename('fullpath'));
-modelDir= fullfile(fileparts(here), 'System', 'MW_Cherokee');
-assert(isfolder(modelDir), 'Model folder not found: %s', modelDir);
-addpath(genpath(modelDir));
+%old code created a bunch of warnings
+%here = fileparts(mfilename('fullpath'));
+%modelDir= fullfile(fileparts(here), 'System', 'MW_Cherokee');
+%assert(isfolder(modelDir), 'Model folder not found: %s', modelDir);
+%ddpath(genpath(modelDir));
 
 cfg.model ='ConfiguredVirtualVehicleModel';
 
 cfg.outFile = 'results_yourname.mat'; %fix name later
 cfg.cycles ={'UDDS', 'HWFET', 'US06'};
-cfg.cycleVar= 'CycleName'; %fix var your model usesj
+cfg.cycleVar= 'CycleName'; %fix var your model uses
+cfg.cycleVar='CycleName'; %change name later
 
 
-cfg.dt =0.1; %stop time
+
+
+cfg.dt =0.1; 
 cfg.maxMB =500; %size limit
 cfg.safeMB =450; %downsize if needed
 
+
 %logged signals
-sig.spdTarget = 'VehSpdRef';
-sig.spdSim= 'VehSpd';
-sig.fuel= 'fuelCum'; %fuel
-sig.soc ='BattSOC';
-sig.vBatt ='BattVoltage';
-sig.iBatt ='BattCurrent';
-sig.engTorque= 'EngTrq';
-sig.motTorque= 'MotTrq';
-fuelIsRate= false; 
+tv= 'Trace Velocity, Target, Actual (mph)';
+sig.spdTarget={tv, 1, 0.44704};
+sig.spdSim={tv, 2, 0.44704};
+sig.fuel= {'<FUEL FLOW NAME>', 1,1};
+sig.soc= {'<BattSoc>', 1, 1};
+sig.vBatt={'<BattVolt>',1,1};
+sig.iBatt={'<BattCurr>',1,1};
+sig.engTorque={'<EngTrq>',1,1};
+sig.motTorque={'<EMTrq>',1,1};
+fuelIsRate= true;
+
+assert(~contains(sig.fuel{1}, '<FUEL'),...
+    'set sig.fuel to name of logged fuel signal');
+
+%setup
+assert(~isempty(which(cfg.model)), 'model %s not on path', cfg.model);
+load_system(cfg.model);
 
 %%run
-fields= fieldnames(sig);
-R= repmat(struct(), 1, numel(cfg.cycles));
+fields = fieldnames(sig);
+R = repmat(struct(), 1, numel(cfg.cycles));
 
-for k=1:numel(cfg.cycles)
-    fprintf('Cycle %d%d: %s ... ', k, numel(cfg.cycles), cfg.cycles{k});
-    in =Simulink.SimulationInput(cfg.model);
-    in= in.setVariable(cfg.cycleVar, cfg.cycles{k});
-    in=in.setModelParameter('SignalLogging', 'on', 'SignalLoggingName', 'logsout');
-    out=sim(in);
-    L=out.logsout;
+for k = 1:numel(cfg.cycles)
+    fprintf('Cycle %d/%d: %s ... ', k, numel(cfg.cycles), cfg.cycles{k});
 
-    ts.Ref= getSig(L, sig.spdTarget);
-    tEnd= tsRef.Time(end);
-    tc=(0:cfg.dt:tEnd)';
+    in = Simulink.SimulationInput(cfg.model);
+    in = in.setVariable(cfg.cycleVar, cfg.cycles{k});
+    in = in.setModelParameter('SignalLogging', 'on', 'SignalLoggingName', 'logsout');
+    out = sim(in);
+    L = out.logsout;
 
-    R(k).cycle= cfg.cycles{k};
-    R(k).t  =tc;
+    tsRef = getSig(L, sig.spdTarget{1}, sig.spdTarget{2});
+    tEnd  = tsRef.Time(end);
+    tc    = (0:cfg.dt:tEnd)';
 
-    for j= 1:numel(fields)
-        name= fields{j};
-        ts= getSig(L, sig.(name));
+    R(k).cycle = cfg.cycles{k};
+    R(k).t     = tc;
+
+    for j = 1:numel(fields)
+        name = fields{j};
+        spec = sig.(name);
+        ts   = getSig(L, spec{1}, spec{2});
+        data = squeeze(ts.Data) * spec{3};
         if strcmp(name, 'fuel') && fuelIsRate
-            data= cumtrapz(ts.Time, squeeze(ts.Data));
-            ts= timeseries(data, ts.Time);
+            data = cumtrapz(ts.Time, data);     % rate -> cumulative
+        end
+        ts = timeseries(data(:), ts.Time);
+        R(k).(name) = squeeze(resample(ts, tc).Data);
+        R(k).(name) = R(k).(name)(:);
+    end
 
-        end %if stmt 
-        R(k).(name)=squeeze(resample(ts, tc).Data);
-        R(k).(name)= R(k).(name)(:);
-
-
-    end%inside for loop
     fprintf('done (%d samples)\n', numel(tc));
-end %outside for loop
+end
 
 %%meta data
 
 meta.matlabVersion =version;
 meta.date= datestr(now, 'yyyy-mm-dd');
 meta.cycles= cfg.cycles;
-meta.dt= cfh.dt;
+meta.dt= cfg.dt;
 meta.units         = struct('t','s','spdTarget','m/s','spdSim','m/s', ...
                              'fuel','g','soc','%','vBatt','V','iBatt','A', ...
                              'engTorque','N*m','motTorque','N*m'); 
+
+%save 
+save(cfg.outFile, 'R', 'meta', '-v7.3');
+
+
 %confirm units match signals
-assert(~isempty(which(cfg.model)), 'model %s not on path', cfg.model);
-load_system(cfg.model);
+%assert(~isempty(which(cfg.model)), 'model %s not on path', cfg.model);
+%load_system(cfg.model);
 
 %save
 
@@ -110,12 +129,12 @@ while mb>cfg.safeMB && factor<100
 end %while loop
 
 assert(mb< cfg.maxMB, 'file is %.1f MB, over the %d MB limit', mb, cfg.maxMB);
-fprintf('Saved %s (%.1f MB)\n', cfg.outFile, mb, factor);
-
+%fprintf('Saved %s (%.1f MB)\n', cfg.outFile, mb, factor);
+fprintf('Saved %s (%.1f MB, downsample factor %d)\n', cfg.outFile, mb, factor);
 
 
 %loacl functions
-function ts= getSig(L, name);
+function ts= getSig(L, name,col);
 
 el= L.get(name);
 if isempty(el)
@@ -125,5 +144,9 @@ end% if end
 if isa(el, 'Simulink.SimulationData.Dataset')
     el=el{1};
 end%if end
-ts= el.Values
+ts= el.Values;
+if nargin > 2
+    d=squeeze(ts.Data);
+    ts=timeseries(d(:,col), ts.Time);
+end%if end
 end %funct end
