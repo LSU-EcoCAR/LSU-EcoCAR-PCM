@@ -14,12 +14,13 @@ end
 
 cfg.model ='ConfiguredVirtualVehicleModel';
 
-cfg.outFile = 'results_yourname.mat'; %fix name later
-cfg.cycles ={'UDDS', 'HWFET', 'US06'};
+cfg.outFile = 'EICY1_LSU_EPACycles.mat'; 
+%cfg.cycles ={'UDDS', 'HWFET', 'US06'};
+cfg.cycles ={'UDDS'};
 cfg.cycleVar= 'CycleName'; %fix var your model uses
 cfg.cycleVar='CycleName'; %change name later
 
-
+cfg.stopTime= struct('UDDS', 1369, 'HWFET', 765, 'US06', 600) %seconds for each model
 
 
 cfg.dt =0.1; 
@@ -40,7 +41,9 @@ sig.soc= {'<BattSoc>', 1, 1};
 sig.vBatt={'<BattVolt>',1,1};
 sig.iBatt={'<BattCurr>',1,1};
 sig.engTorque={'<EngTrq>',1,1};
-sig.motTorque={'<EMTrq>',1,1};
+sig.em1Torque={'<EMTrq>',1,1} %eng 1
+sig.em2Torque={'<EMTrq>',2,1}; %eng2 
+%sig.motTorque={'<EMTrq>',1,1};
 fuelIsRate= true;
 
 %assert(~contains(sig.fuel{1}, '<FUEL'),...
@@ -59,6 +62,8 @@ for k = 1:numel(cfg.cycles)
 
     in = Simulink.SimulationInput(cfg.model);
     in = in.setVariable(cfg.cycleVar, cfg.cycles{k});
+    assert(isfield(cfg.stopTime, cfg.cycles{k}), 'no stop time defined for %s', cfg.cycles{k} );
+    in=in.setModelParameter('StopTime', num2str(cfg.stopTime.(cfg.cycles{k})));
     in = in.setModelParameter('SignalLogging', 'on', 'SignalLoggingName', 'logsout');
     out = sim(in);
     L = out.logsout;
@@ -92,9 +97,9 @@ meta.matlabVersion =version;
 meta.date= datestr(now, 'yyyy-mm-dd');
 meta.cycles= cfg.cycles;
 meta.dt= cfg.dt;
-meta.units         = struct('t','s','spdTarget','m/s','spdSim','m/s', ...
-                             'fuel','g','soc','%','vBatt','V','iBatt','A', ...
-                             'engTorque','N*m','motTorque','N*m'); 
+meta.units = struct('t','s','spdTarget','m/s','spdSim','m/s', ...
+    'fuel','g','soc','%','vBatt','V','iBatt','A', ...
+    'engTorque','N*m','em1Torque','N*m','em2Torque','N*m');
 
 %save 
 save(cfg.outFile, 'R', 'meta', '-v7.3');

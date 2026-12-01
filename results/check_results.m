@@ -1,4 +1,4 @@
-f='results_yourname.mat'; %change later
+f='EICY1_LSU_EPACycles.mat'; 
 assert(isfile(f), 'file missing or misnamed');
 
 %size check
