@@ -15,12 +15,19 @@ end
 cfg.model ='ConfiguredVirtualVehicleModel';
 
 cfg.outFile = 'EICY1_LSU_EPACycles.mat'; 
-%cfg.cycles ={'UDDS', 'HWFET', 'US06'};
-cfg.cycles ={'UDDS'};
-cfg.cycleVar= 'CycleName'; %fix var your model uses
-cfg.cycleVar='CycleName'; %change name later
+cfg.cycles ={'UDDS', 'HWFET', 'US06'};
+%cfg.cycles ={'UDDS'};
+cfg.cycleBlock = 'ConfiguredVirtualVehicleModel/Scenarios/Reference Generator/Drive Cycle/Drive Cycle Source';
+cfg.cycleParam ='cycleVar';
+cfg.cycleMap=struct('UDDS', 'FTP72', 'HWFET', 'HWFET', 'US06', 'US06');
 
-cfg.stopTime= struct('UDDS', 1369, 'HWFET', 765, 'US06', 600) %seconds for each model
+
+%old code ---------
+%cfg.cycleVar= 'CycleName'; %fix var your model uses
+%cfg.cycleVar='CycleName'; %change name later
+% ---------
+
+cfg.stopTime= struct('UDDS', 1369, 'HWFET', 765, 'US06', 600); %seconds for each model
 
 
 cfg.dt =0.1; 
@@ -41,7 +48,7 @@ sig.soc= {'<BattSoc>', 1, 1};
 sig.vBatt={'<BattVolt>',1,1};
 sig.iBatt={'<BattCurr>',1,1};
 sig.engTorque={'<EngTrq>',1,1};
-sig.em1Torque={'<EMTrq>',1,1} %eng 1
+sig.em1Torque={'<EMTrq>',1,1}; %eng 1
 sig.em2Torque={'<EMTrq>',2,1}; %eng2 
 %sig.motTorque={'<EMTrq>',1,1};
 fuelIsRate= true;
@@ -61,14 +68,18 @@ for k = 1:numel(cfg.cycles)
     fprintf('Cycle %d/%d: %s ... ', k, numel(cfg.cycles), cfg.cycles{k});
 
     in = Simulink.SimulationInput(cfg.model);
-    in = in.setVariable(cfg.cycleVar, cfg.cycles{k});
+    assert(isfield(cfg.cycleMap, cfg.cycles{k}), 'no dropdown mapping for %s', cfg.cycles{k});
+    in=in.setBlockParameter(cfg.cycleBlock, cfg.cycleParam, cfg.cycleMap.(cfg.cycles{k}));
+   % in = in.setVariable(cfg.cycleVar, cfg.cycles{k});
     assert(isfield(cfg.stopTime, cfg.cycles{k}), 'no stop time defined for %s', cfg.cycles{k} );
+
     in=in.setModelParameter('StopTime', num2str(cfg.stopTime.(cfg.cycles{k})));
     in = in.setModelParameter('SignalLogging', 'on', 'SignalLoggingName', 'logsout');
     out = sim(in);
     L = out.logsout;
 
     tsRef = getSig(L, sig.spdTarget{1}, sig.spdTarget{2});
+    fprintf('(peak target %.1f mph, ends %.0f s', max(tsRef.Data), tsRef.Time(end));
     tEnd  = tsRef.Time(end);
     tc    = (0:cfg.dt:tEnd)';
 
@@ -111,7 +122,7 @@ save(cfg.outFile, 'R', 'meta', '-v7.3');
 
 %save
 
-save(cfg.outFile, 'R', 'meta', '-v7.3');
+%save(cfg.outFile, 'R', 'meta', '-v7.3');
 
 %size guard
 d= dir(cfg.outFile);
