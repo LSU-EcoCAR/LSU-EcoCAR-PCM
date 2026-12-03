@@ -10,6 +10,6 @@ open the project with the command openproject(pwd)
 the move to results file with cd results
 then use command run_cycles
 
-openproject(pwd)
+openProject(pwd)
 cd results
 run_cycles

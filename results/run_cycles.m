@@ -109,9 +109,11 @@ meta.date= datestr(now, 'yyyy-mm-dd');
 meta.cycles= cfg.cycles;
 meta.dt= cfg.dt;
 meta.units = struct('t','s','spdTarget','m/s','spdSim','m/s', ...
-    'fuel','g','soc','%','vBatt','V','iBatt','A', ...
+    'fuel','m^3 (cumulative)','soc','%','vBatt','V','iBatt','A', ...
     'engTorque','N*m','em1Torque','N*m','em2Torque','N*m');
 
+
+meta.fuelNote='cumulative fuel volume, integrated from FuelVolFlow(logged in m^3/s)';
 %save 
 save(cfg.outFile, 'R', 'meta', '-v7.3');
 
