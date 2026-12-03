@@ -63,3 +63,6 @@ function strs= collectStrings(x, path)
 
     end %if 
 end %fun end
+
+
+%letjnetlbjentbljn

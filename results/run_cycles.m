@@ -172,3 +172,7 @@ if nargin > 2
     ts=timeseries(d(:,col), ts.Time);
 end%if end
 end %funct end
+
+
+%idrnbelrjnbelrbjnerlbjn
+
